@@ -233,6 +233,24 @@ void KImageAnnotator::showCutter()
 	d->mCoreView.showCutter();
 }
 
+void KImageAnnotator::fitImageToView()
+{
+	Q_D(KImageAnnotator);
+	d->mCoreView.fitImageToView();
+}
+
+QWidget *KImageAnnotator::takeZoomWidget()
+{
+	Q_D(KImageAnnotator);
+	return d->mCoreView.takeGeneralSettingsWidget();
+}
+
+QWidget *KImageAnnotator::takeImageEffectsWidget()
+{
+	Q_D(KImageAnnotator);
+	return d->mCoreView.takeImageSettingsWidget();
+}
+
 void KImageAnnotator::setSettingsCollapsed(bool isCollapsed)
 {
 	Q_D(KImageAnnotator);

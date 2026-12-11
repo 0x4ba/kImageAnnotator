@@ -21,12 +21,9 @@
 #define KIMAGEANNOTATOR_ANNOTATIONWIDGET_H
 
 #include <QMainWindow>
-#include <QDockWidget>
-#include <QGridLayout>
-#include <QCoreApplication>
+#include <QVBoxLayout>
 
 #include "src/gui/annotator/settings/AnnotationSettingsAdapter.h"
-#include "src/gui/annotator/docks/AnnotationDockWidget.h"
 #include "src/gui/annotator/tabs/AnnotationTabWidget.h"
 #include "src/annotations/core/AnnotationArea.h"
 #include "src/common/provider/ScaledSizeProvider.h"
@@ -60,6 +57,9 @@ public:
 	void addTabContextMenuActions(const QList<QAction*> & actions);
 	void setSettingsCollapsed(bool isCollapsed);
 	void setControlsWidgetVisible(bool enabled);
+	void fitImageToView();
+	QWidget *takeGeneralSettingsWidget();
+	QWidget *takeImageSettingsWidget();
 
 signals:
 	void imageChanged() const;
@@ -82,15 +82,7 @@ private:
 	AnnotationControlsWidget *mControlsWidget;
 	AnnotationSettingsAdapter *mSettingsAdapter;
 	AnnotationTabWidget *mAnnotationTabWidget;
-	QList<AnnotationDockWidget*> mDockWidgets;
-	AnnotationDockWidget *mControlsDockWidget;
-
 	void initGui();
-	AnnotationDockWidget *insertDockWidget(Qt::DockWidgetArea area, AbstractAnnotationDockWidgetContent *content);
-
-private slots:
-	void persistDockWidgets();
-	void restoreDockWidgetsState();
 };
 
 } // namespace kImageAnnotator

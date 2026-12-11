@@ -64,6 +64,9 @@ public slots:
 	void showRotator();
 	void showCutter();
 	void showCanvasModifier();
+	void fitImageToView();
+	QWidget *takeGeneralSettingsWidget();
+	QWidget *takeImageSettingsWidget();
 	void setControlsWidgetVisible(bool enabled);
 	void setSettingsCollapsed(bool isCollapsed);
 	void setTabBarAutoHide(bool enabled);

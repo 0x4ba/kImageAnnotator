@@ -136,6 +136,21 @@ void CoreView::showCutter()
 	mCutWidget->activate(mAnnotationWidget->annotationArea());
 }
 
+void CoreView::fitImageToView()
+{
+	mAnnotationWidget->fitImageToView();
+}
+
+QWidget *CoreView::takeGeneralSettingsWidget()
+{
+	return mAnnotationWidget->takeGeneralSettingsWidget();
+}
+
+QWidget *CoreView::takeImageSettingsWidget()
+{
+	return mAnnotationWidget->takeImageSettingsWidget();
+}
+
 void CoreView::showCanvasModifier()
 {
 	mAnnotationWidget->setUndoEnabled(false);

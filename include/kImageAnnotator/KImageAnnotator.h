@@ -50,6 +50,9 @@ public:
 	void showRotator();
 	void showCanvasModifier();
 	void showCutter();
+	void fitImageToView();
+	QWidget *takeZoomWidget();
+	QWidget *takeImageEffectsWidget();
 
 public Q_SLOTS:
 	void loadImage(const QPixmap &pixmap);

@@ -108,6 +108,7 @@ void TextHandlerItem::keyPressEvent(QKeyEvent *event)
 {
 	if(event->key() == Qt::Key_Escape) {
 		disableEditing();
+		event->accept();
 	} else {
 		QGraphicsTextItem::keyPressEvent(event);
 	}

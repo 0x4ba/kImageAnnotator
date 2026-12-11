@@ -29,11 +29,9 @@ AnnotationWidget::AnnotationWidget(Config *config) :
 	mImageSettings(new AnnotationImageSettings),
 	mControlsWidget(new AnnotationControlsWidget),
 	mSettingsAdapter(new AnnotationSettingsAdapter(mGeneralSettings, mItemSettings, mToolSelection, mImageSettings, mControlsWidget, config)),
-	mAnnotationTabWidget(new AnnotationTabWidget(config, mSettingsAdapter)),
-	mControlsDockWidget(nullptr)
+	mAnnotationTabWidget(new AnnotationTabWidget(config, mSettingsAdapter))
 {
 	initGui();
-	restoreDockWidgetsState();
 }
 
 AnnotationWidget::~AnnotationWidget()
@@ -49,17 +47,34 @@ AnnotationWidget::~AnnotationWidget()
 QSize AnnotationWidget::sizeHint() const
 {
 	auto offset = ScaledSizeProvider::scaledSize(QSize(100, 100));
-	return QMainWindow::sizeHint() + offset;
+	return QWidget::sizeHint() + offset;
 }
 
 void AnnotationWidget::initGui()
 {
-	setCentralWidget(mAnnotationTabWidget);
+	// Custom fixed layout without dock widgets: rows are horizontal and stacked
+	// above the image. The host may take over the zoom and image effects rows,
+	// the remaining rows can not be rearranged by the user.
+	mGeneralSettings->setOrientation(Qt::Horizontal);
+	mImageSettings->setOrientation(Qt::Horizontal);
+	mToolSelection->setOrientation(Qt::Horizontal);
+	mItemSettings->setOrientation(Qt::Horizontal);
 
-	insertDockWidget(Qt::LeftDockWidgetArea, mToolSelection);
-	insertDockWidget(Qt::TopDockWidgetArea, mItemSettings);
-	insertDockWidget(Qt::BottomDockWidgetArea, mGeneralSettings);
-	insertDockWidget(Qt::BottomDockWidgetArea, mImageSettings);
+	for (auto row : { static_cast<AbstractAnnotationDockWidgetContent *>(mGeneralSettings),
+					  static_cast<AbstractAnnotationDockWidgetContent *>(mImageSettings),
+					  static_cast<AbstractAnnotationDockWidgetContent *>(mToolSelection),
+					  static_cast<AbstractAnnotationDockWidgetContent *>(mItemSettings) }) {
+		row->setSizePolicy(QSizePolicy::Preferred, QSizePolicy::Fixed);
+	}
+
+	auto centralWidget = new QWidget(this);
+	auto mainLayout = new QVBoxLayout(centralWidget);
+	mainLayout->setContentsMargins(0, 0, 0, 0);
+	mainLayout->setSpacing(0);
+	mainLayout->addWidget(mToolSelection);
+	mainLayout->addWidget(mItemSettings);
+	mainLayout->addWidget(mAnnotationTabWidget, 1);
+	setCentralWidget(centralWidget);
 
 	setFocusPolicy(Qt::ClickFocus);
 
@@ -76,16 +91,6 @@ void AnnotationWidget::initGui()
 	connect(mControlsWidget, &AnnotationControlsWidget::showRotate, this, &AnnotationWidget::activateRotate);
 	connect(mControlsWidget, &AnnotationControlsWidget::showModifyCanvas, this, &AnnotationWidget::activateModifyCanvas);
 	connect(mControlsWidget, &AnnotationControlsWidget::showCut, this, &AnnotationWidget::activateCut);
-
-	connect(qApp, &QCoreApplication::aboutToQuit, this, &AnnotationWidget::persistDockWidgets);
-}
-
-AnnotationDockWidget *AnnotationWidget::insertDockWidget(Qt::DockWidgetArea area, AbstractAnnotationDockWidgetContent *content)
-{
-	auto dockWidget = new AnnotationDockWidget(content);
-	mDockWidgets.append(dockWidget);
-	addDockWidget(area, dockWidget);
-	return dockWidget;
 }
 
 QImage AnnotationWidget::image() const
@@ -194,33 +199,39 @@ void AnnotationWidget::addTabContextMenuActions(const QList<QAction *> &actions)
 	mAnnotationTabWidget->addContextMenuActions(actions);
 }
 
+void AnnotationWidget::fitImageToView()
+{
+	auto zoomValueProvider = mAnnotationTabWidget->currentZoomValueProvider();
+	if (zoomValueProvider != nullptr) {
+		zoomValueProvider->fitImageToView();
+	}
+}
+
+QWidget *AnnotationWidget::takeGeneralSettingsWidget()
+{
+	auto widget = mGeneralSettings;
+	mGeneralSettings = nullptr;
+	return widget;
+}
+
+QWidget *AnnotationWidget::takeImageSettingsWidget()
+{
+	auto widget = mImageSettings;
+	mImageSettings = nullptr;
+	return widget;
+}
+
 void AnnotationWidget::setSettingsCollapsed(bool isCollapsed)
 {
-	for(auto dockWidget : mDockWidgets) {
-		dockWidget->setCollapsed(isCollapsed);
-	}
+	// The layout is fixed, settings rows can not be collapsed.
+	Q_UNUSED(isCollapsed)
 }
 
 void AnnotationWidget::setControlsWidgetVisible(bool enabled)
 {
-	if (enabled) {
-		if (mControlsDockWidget == nullptr) {
-			mControlsDockWidget = insertDockWidget(Qt::BottomDockWidgetArea, mControlsWidget);
-		}
-		restoreDockWidgetsState();
-	} else {
-		removeDockWidget(mControlsDockWidget);
-	}
-}
-
-void AnnotationWidget::persistDockWidgets()
-{
-	mConfig->setAnnotatorDockWidgetsState(saveState());
-}
-
-void AnnotationWidget::restoreDockWidgetsState()
-{
-	restoreState(mConfig->annotatorDockWidgetsState());
+	// The controls widget is not used in the fixed layout, its functionality
+	// is available through the toolbars and menus.
+	Q_UNUSED(enabled)
 }
 
 } // namespace kImageAnnotator

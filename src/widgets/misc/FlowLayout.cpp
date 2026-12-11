@@ -89,8 +89,7 @@ bool FlowLayout::hasHeightForWidth() const
 int FlowLayout::heightForWidth(int width) const
 {
 	auto rect = QRect(0, 0, width, 0);
-	auto height = calculateLayout(rect, false);
-	return height;
+	return calculateLayout(rect, false);
 }
 
 void FlowLayout::setGeometry(const QRect &rect)
@@ -101,7 +100,25 @@ void FlowLayout::setGeometry(const QRect &rect)
 
 QSize FlowLayout::sizeHint() const
 {
-	return minimumSize();
+	// Report the size required to show all items in a single row, otherwise
+	// the height-for-width calculation would stack all items vertically when
+	// queried with the (narrow) minimum width.
+	auto margins = contentsMargins();
+	auto width = margins.left() + margins.right();
+	auto height = 0;
+	auto count = 0;
+	for (auto item : mItems) {
+		auto itemSize = item->sizeHint();
+		if (count > 0) {
+			width += horizontalSpacing();
+		}
+		width += itemSize.width();
+		height = qMax(height, itemSize.height());
+		++count;
+	}
+	// QRect::right() is inclusive, add one pixel to prevent the last item of
+	// an exactly fitting row from being wrapped into a second row.
+	return { width + 1, height + margins.top() + margins.bottom() };
 }
 
 QSize FlowLayout::minimumSize() const

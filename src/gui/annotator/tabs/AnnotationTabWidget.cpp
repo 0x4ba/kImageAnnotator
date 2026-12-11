@@ -32,9 +32,11 @@ AnnotationTabWidget::AnnotationTabWidget(Config *config, AbstractSettingsProvide
 	mTabClickFilter(new AnnotationTabClickEventFilter(mTabBar, this)),
 	mItemClipboard(new AnnotationItemClipboard())
 {
+	// Tabs are not used in this build, every image is shown in its own window.
 	setTabBarAutoHide(true);
-	setMovable(true);
-	setTabsClosable(true);
+	setMovable(false);
+	setTabsClosable(false);
+	mTabBar->hide();
 	mTabBar->setContextMenuPolicy(Qt::CustomContextMenu);
 
 	connect(mUndoAction, &QAction::triggered, this, &AnnotationTabWidget::undoTriggered);
@@ -59,7 +61,8 @@ int AnnotationTabWidget::addTab(const QPixmap &image, const QString &title, cons
 
     auto newTabIndex = QTabWidget::addTab(content, title);
     setTabToolTip(newTabIndex, toolTip);
-    
+    mTabBar->hide();
+
     return newTabIndex;
 }
 
@@ -70,6 +73,7 @@ int AnnotationTabWidget::insertTab(int index, const QPixmap &image, const QStrin
 
     auto newTabIndex = QTabWidget::insertTab(index, content, title);
     setTabToolTip(newTabIndex, toolTip);
+    mTabBar->hide();
 
     return newTabIndex;
 }

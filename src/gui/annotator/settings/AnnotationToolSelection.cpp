@@ -57,6 +57,24 @@ void AnnotationToolSelection::setToolType(Tools tool)
 void AnnotationToolSelection::setOrientation(Qt::Orientation orientation)
 {
 	AbstractAnnotationDockWidgetContent::setOrientation(orientation);
+
+	if (orientation == Qt::Horizontal) {
+		// Horizontal rows are used in the fixed layout, give the tool row only
+		// as much height as a single row of tool buttons needs.
+		mScrollAreaToolPicker->setWidgetResizable(true);
+		mScrollAreaToolPicker->setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+		mScrollAreaToolPicker->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+		auto rowHeight = mToolPicker->sizeHint().height();
+		setFixedHeight(rowHeight);
+	} else {
+		mScrollAreaToolPicker->setWidgetResizable(true);
+		mScrollAreaToolPicker->setVerticalScrollBarPolicy(Qt::ScrollBarAsNeeded);
+		mScrollAreaToolPicker->setHorizontalScrollBarPolicy(Qt::ScrollBarAsNeeded);
+		mScrollAreaToolPicker->setMinimumHeight(0);
+		mScrollAreaToolPicker->setMaximumHeight(QWIDGETSIZE_MAX);
+		setMinimumHeight(0);
+		setMaximumHeight(QWIDGETSIZE_MAX);
+	}
 }
 
 QString AnnotationToolSelection::name() const
